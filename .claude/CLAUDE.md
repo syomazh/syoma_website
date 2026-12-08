@@ -193,7 +193,7 @@ a project card with `href="subpage/name.html" target="_blank"`. Include
   `css/uikit.css`, which must stay above every rule.
 - Bold text uses the 600 face.
 - The navbar logo "SYOMA" renders in the system sans-serif, because `.uk-logo` keeps UIkit's stack.
-- The canvas uses the system "Courier New".
+- The canvas uses the system "Courier New", then "Cutive Mono" (Android), then `monospace`.
 
 **Breakpoints in play.**
 | Width | Effect |
@@ -231,7 +231,7 @@ were ever used.
 ## js/script.js (hero particles)
 
 **Pipeline.**
-1. Draw "SYOMA" once at `45px Courier New` at (15, 45).
+1. Draw "SYOMA" once at `45px "Courier New", "Cutive Mono", monospace` at (15, 45).
 2. `getImageData(15, 0, 150, 75)`.
 3. Each pixel with alpha > 128 becomes a particle at (x·15, y·15). That is about 1012 particles in
    Chrome on Windows; the count varies with font rasterisation.
@@ -245,6 +245,11 @@ density `random*30+1`, scale 15, line distance 100, line width 2, and the `resiz
 
 **Fragile spots.**
 - The 150px sample window fits Courier New exactly. A wider fallback font would clip the "A".
+  Ink must also end by column 139, because 139 × 15 is the 2090px bitmap edge. Measured ink
+  right edges at 45px: Courier New 134, Cutive Mono 135, Consolas (Windows `monospace`) 123,
+  Roboto 152 (clipped). Android has no Courier New. Chrome there aliases it to Cutive Mono,
+  but Firefox for Android fell back to Roboto and cut off the "A" until the stack named Cutive
+  Mono itself. Any new font in the stack must be monospace.
 - Changing the bitmap height changes the hero's vertical spacing. CSS only scales the bitmap, and
   the letters occupy roughly y 285–660 of 1000.
 - `connect()` is O(n²): about 0.5M distance checks and about 20k strokes per frame. Keep the inner

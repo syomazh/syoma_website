@@ -1,18 +1,513 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pinecone | Syoma Zharkov</title>
-    <link rel="icon" type="image/svg+xml" href="../icon.svg">
-    <link rel="stylesheet" href="../css/uikit.css">
-    <link rel="stylesheet" href="../css/styles.css?v=house-2">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fibonacci Pinecones | Syoma Zharkov</title>
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<style>
+/* Black page, encyclopedia layout: sans text, serif headings over a hairline rule, figures set straight on the page. */
+:root{--bg:#000;--text:#e6e6e6;--muted:#a2a9b1;--rule:#3a3d42;--link:#88a3e8;--bad:#ff6b5e;--btn:#202122;--btn-hover:#303236;--serif:"Linux Libertine",Georgia,"Times New Roman",serif;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color-scheme:dark}
+html{background:var(--bg);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text)}
+.container{max-width:760px;margin:0 auto;padding:0 24px 64px}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2{font-family:var(--serif);font-weight:400;line-height:1.3;text-wrap:balance;border-bottom:1px solid var(--rule);padding-bottom:.12em}
+h1{margin:48px 0 0;font-size:2rem}
+h2{margin:36px 0 12px;font-size:1.5rem}
+p,ol{margin:0 0 .8em}
+ol{padding-left:2em}
+.byline,figcaption,.note{color:var(--muted);font-size:14px}
+.byline{margin:4px 0 20px}
+[hidden]{display:none!important}
+.bad{color:var(--bad)}
+hr{border:0;border-top:1px solid var(--rule);margin:36px 0 20px}
+figure{margin:28px 0}
+.gallery{display:flex;gap:8px;margin:24px 0}
+.gal{display:contents}
+.gal figure{margin:0;min-width:0}
+.gal img{display:block;width:100%;height:auto}
+.gal figcaption{margin-top:6px}
+figcaption,.note{text-align:center;margin:10px 0 0}
+canvas{display:block}
+.cone{width:100%;max-width:420px;aspect-ratio:1;margin:0 auto}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+button{font:inherit;font-size:14px;padding:6px 12px;border:0;border-radius:2px;background:var(--btn);color:var(--text);cursor:pointer;transition:background 150ms}
+button:hover{background:var(--btn-hover)}
+:focus-visible{outline:2px dotted var(--text);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--link);margin:16px 0 0}
+#stage{display:flex;align-items:center;height:clamp(300px,60vw,480px)}
+#c{flex:1 1 50%;min-width:0;width:50%;height:100%;cursor:grab;touch-action:pan-y}
+#c:active{cursor:grabbing}
+#photo{flex:1 1 50%;min-width:0;height:100%;display:flex;align-items:center;justify-content:center}
+#stack{position:relative;height:84%;aspect-ratio:760/1375;max-width:92%}
+#stack img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
+#la,#lb{opacity:0}
+#diagram{display:block;width:100%;height:auto}
+#cG{cursor:crosshair;touch-action:manipulation}
+.pair{display:flex;gap:8px}
+.pair>div{flex:1;min-width:0}
+.pair canvas{width:100%;aspect-ratio:1}
+.key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+.key i.dash{width:16px;height:0;border-top:2px dashed #ffb03a;border-radius:0;vertical-align:middle}
+.key span{white-space:nowrap;margin:0 8px}
+#spoiler{text-align:center;margin:32px 0}
+#diagram2{display:none}
+#diagram2 img{display:block;width:100%;height:auto;margin:0 auto 16px}
+@media (max-width:560px){
+.container{padding:0 16px 48px}
+#diagram{display:none}
+#diagram2{display:block}
+.pair .note,#cap{min-height:3.2em}
+.gallery{display:block;max-width:340px;margin:24px auto}
+.gal{display:flex;gap:8px;margin:0 0 10px}
+}
+@media (pointer:coarse){button{padding:10px 14px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 </head>
-<body class="house-page uk-light">
-    <div class="house-container">
-        <main>
-            <h1>added soon</h1>
-        </main>
-    </div>
+<body>
+<div class="container">
+<main>
+<h1>Fibonacci Pinecones</h1>
+<p class="byline">Syoma</p>
+
+<p>The Fibonacci sequence is a list of numbers where each one is the sum of the two before it. It starts with 1 and 1, so the next is 1 + 1 = 2, then 1 + 2 = 3, then 2 + 3 = 5, and so on: 1, 1, 2, 3, 5, 8, 13, 21…</p>
+<p>One nice fact: divide any Fibonacci number by the one before it and you get closer and closer to 1.618…, the golden ratio. Keep that number in mind. It comes back later.</p>
+<p>So what does this have to do with pinecones? Look at the scales on a pinecone and you'll see they line up in diagonal spirals. Count the spirals going one way, then the spirals going the other way, and you get two neighbouring Fibonacci numbers, such as 8 and 13.</p>
+
+<figure>
+<div id="stage">
+<canvas id="c" role="img" aria-label="Rotating line-art pinecone with its Fibonacci spirals highlighted in colour"></canvas>
+<div id="photo"><div id="stack"><img alt="Photograph of a real pinecone, tip down" src="pinecone.webp" width="760" height="1375"><img id="la" alt="" src="spirals-8.webp"><img id="lb" alt="" src="spirals-13.webp"></div></div>
+</div>
+<figcaption>8 spirals one way, 13 the other. Drag the drawing to spin it.</figcaption>
+</figure>
+
+<p>But why?</p>
+
+<h2>Holup, what even is a pinecone?</h2>
+<p>Pinecones are a pine tree's version of fruit: they are where the tree makes its seeds. The woody pinecones we pick up are the female ones. The male ones are small and soft, and they fall off after shedding their pollen.</p>
+
+<figure>
+<img id="diagram" src="cone-diagram.webp" width="1600" height="890" loading="lazy" alt="Two cut-away drawings. Left: a young female strobilus, with ovules sitting on seed scales above thin bract scales. Right: the woody cone it becomes after pollination and fertilization, with a seed on each woody seed scale around a central stem.">
+<div id="diagram2"><img src="cone-young.webp" width="673" height="596" loading="lazy" style="max-width:300px" alt="Cut-away drawing of a young female strobilus, with ovules sitting on seed scales above thin bract scales."><img src="cone-woody.webp" width="892" height="855" loading="lazy" alt="Cut-away drawing of the woody cone it becomes after pollination and fertilization, with a seed on each woody seed scale around a central stem."></div>
+<figcaption>A young female cone and the woody pinecone it grows into, both cut down the middle.<br>Diagram by <a href="https://commons.wikimedia.org/wiki/File:Pinus_sylvestris_female_strobilus_and_cone_en.svg">Nefronus, Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Recoloured for a black background.</figcaption>
+</figure>
+
+<p>A pinecone has three main jobs:</p>
+<ol>
+<li>Make seeds</li>
+<li>Protect them</li>
+<li>Release them at the right time</li>
+</ol>
+<p>For our mathematical inquiry, the first job matters most. The pinecone wants to make a lot of seeds. The more seeds, the more likely it succeeds at its goal in life: having lots of little tree babies.</p>
+
+<hr>
+<p>Now imagine you are a pinecone. You want to pack in as many scales as you can, each one carrying seeds, while staying compact. New scales grow out from the middle. Use the interactive below to grow as many scales as you can in a small space.</p>
+
+<figure>
+<canvas id="cG" class="cone" role="img" aria-label="Your pinecone, seen from the tip. Click or tap around the centre to grow a scale in that direction."></canvas>
+<figcaption>Click or tap where the next scale should grow.</figcaption>
+<div class="row"><button id="reG" type="button">Start over</button></div>
+</figure>
+
+<p id="grew">You grew 0 scales.</p>
+<p>You <span id="supposed">were supposed to be</span> able to pack scales tightly by looking for the gaps and placing scales there. But unlike you, a pinecone doesn't have a brain. It can't look at itself and decide where the next scale should go. What a dumb pinecone can do is follow a simple routine: turn by some angle, grow a scale, turn by the same angle, grow another, and so on. Let's try it with <span id="tryTurn">90° (a quarter turn)</span>.</p>
+
+<figure>
+<canvas id="c90" class="cone" role="img" aria-label="A pinecone growing with a 90 degree turn between scales. The scales pile up in four straight lines."></canvas>
+<figcaption id="cap90">90°</figcaption>
+<div class="row"><button id="re90" type="button">Replay</button></div>
+</figure>
+
+<p>Whoa, this is terrible. Every <span id="nth">fourth</span> scale lands right on top of an earlier one, so the scales pile up in <span id="lines">four</span> straight lines with huge empty gaps in between.</p>
+
+<h2>Finding a good angle</h2>
+<p>Imagine you're a pinecone again. This time you get to choose the angle. Pay attention to what happens at angles that are a simple fraction of a turn (60°, for example, is 1/6 of a turn). Real pinecones use one very specific "golden" angle where the packing is extremely efficient and 120 scales fit into the golden circle. See if you can find it.</p>
+
+<figure>
+<div class="pair">
+<div><canvas id="cA" role="img" aria-label="Pinecone growing scale by scale at the chosen angle"></canvas><p class="note" id="capA">Growing</p></div>
+<div><canvas id="cB" role="img" aria-label="Finished pinecone at the chosen angle, with a dashed circle showing the golden size"></canvas><p class="note" id="capB">Finished</p></div>
+</div>
+<input id="sl" type="range" min="60" max="180" step="0.1" value="120" aria-label="Turning angle">
+<p class="note" id="cap" style="color:var(--text)"></p>
+<div class="row"><button id="dn" type="button">−0.1°</button><button id="up" type="button">+0.1°</button><button id="pp" type="button">Pause</button><button id="rp" type="button">Replay</button><button id="sp" type="button">Speed: medium</button></div>
+<div class="row" id="presets" hidden><button type="button" data-a="72">1/5 turn</button><button type="button" data-a="90">1/4 turn</button><button type="button" data-a="120">1/3 turn</button><button type="button" data-a="135">3/8 turn</button><button type="button" data-a="137.5">Golden angle</button></div>
+<p class="note key"><span><i style="background:#58beff"></i>newest</span><span><i style="background:#D85A30"></i>crowded scale</span><span><i class="dash"></i> golden circle</span></p>
+</figure>
+
+<div id="spoiler"><button id="show" type="button">Spoilers below. Show the answer</button></div>
+
+<div id="answer" hidden>
+<p>Playing around, you'll notice that simple fractions of a turn, and the angles close to them, pack really badly: the scales keep landing on top of each other and line up in straight rows. So it stands to reason that we should stay as far from simple fractions as possible.</p>
+<p>That is exactly what the golden ratio is known for. It is the number that is hardest to approximate with a fraction. Divide a full turn by the golden ratio and you get about 222.5°, which is the same as turning 137.5° the other way. This is the golden angle, and it packs very efficiently: every new scale lands in a fresh gap.</p>
+
+<h2>So... Why are the spirals Fibonacci?</h2>
+<p>The golden angle never lines up exactly, but it comes close at certain counts. After 8 scales you have turned almost exactly 3 full turns. After 13 scales, almost exactly 5. So scale number 8 lands right next to where you started, and so does scale number 13. Each scale's nearest neighbours end up being the ones 8 and 13 steps away, and your eye joins those neighbours into spirals: 8 one way, 13 the other.</p>
+<p>The near-misses happen at Fibonacci counts because the fractions that come closest to the golden ratio are made from neighbouring Fibonacci numbers (8/5, 13/8, 21/13…). That is the same fact from the start of this page, now showing up on a pinecone.</p>
+
+<h2>More Fibonacci stuff!!</h2>
+<p>This pattern isn't special to pinecones. Any plant that grows new parts one at a time around a centre can end up with the same spirals, for the same reason. You can count Fibonacci numbers in the seeds of a sunflower head, the bumps on a pineapple, the leaves of an artichoke, the florets of a romanesco, and the leaves of many succulents.</p>
+<div class="gallery">
+<div class="gal"><figure style="flex:0.996"><img src="romanesco.webp" width="553" height="555" loading="lazy" alt="A romanesco on a chopping board, each floret a small spiralling cone"><figcaption>Romanesco</figcaption></figure><figure style="flex:1.333"><img src="sunflower.webp" width="640" height="480" loading="lazy" alt="Close-up of a sunflower head, its seeds in crossing spirals"><figcaption>Sunflower</figcaption></figure></div>
+<div class="gal"><figure style="flex:0.781"><img src="pineapple.webp" width="395" height="506" loading="lazy" alt="A pineapple with diagonal rows of bumps on its skin"><figcaption>Pineapple</figcaption></figure><figure style="flex:1.497"><img src="cactus.webp" width="1000" height="668" loading="lazy" alt="A cactus seen from above, its spiny bumps spiralling out from the centre"><figcaption>Cactus</figcaption></figure></div>
+</div>
+</div>
+</main>
+</div>
+
+<script>
+(function(){
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const LA=document.getElementById('la'),LB=document.getElementById('lb');
+const BG='#000',SPIN=matchMedia('(prefers-reduced-motion: reduce)').matches?0:0.0035;
+const GA=Math.PI*(3-Math.sqrt(5));           // golden angle
+const RMAX=0.6,S=0.232;                      // max radius, lattice spacing
+const prof=t=>RMAX*Math.pow(Math.sin(Math.PI*Math.pow(t,0.8)),0.75);
+
+// ---- build scales along the golden-angle spiral -------------------------
+const scales=[];
+(function build(){
+  let t=0.05,n=0;
+  while(t<0.965){
+    const R=prof(t),Rc=Math.max(R,0.2);
+    const dy=S*S/(2*Math.PI*Rc);
+    const e=0.004,dR=(prof(t+e)-prof(t-e))/(2*e)/2; // dR/dy (y spans 2)
+    const tl=Math.hypot(1,dR);
+    const th=n*GA,c=Math.cos(th),s=Math.sin(th);
+    const size=S*Math.sqrt(R/Rc)*0.74;
+    const y=-1+2*t;
+    // local frame: N outward, T up the meridian, Sd sideways
+    const T=[dR/tl*c,1/tl,dR/tl*s], N=[c/tl,-dR/tl,s/tl], Sd=[-s,0,c];
+    const b=0.42;                                    // how far the scale has opened
+    const U=[Math.cos(b)*T[0]+Math.sin(b)*N[0],Math.cos(b)*T[1]+Math.sin(b)*N[1],Math.cos(b)*T[2]+Math.sin(b)*N[2]];
+    const Nn=[Math.cos(b)*N[0]-Math.sin(b)*T[0],Math.cos(b)*N[1]-Math.sin(b)*T[1],Math.cos(b)*N[2]-Math.sin(b)*T[2]];
+    const C=[R*c+N[0]*size*0.18,y+N[1]*size*0.18,R*s+N[2]*size*0.18];
+    const hw=size*1.14,hh=size*0.92;
+    const P=(u,v,l)=>[C[0]+Sd[0]*u+U[0]*v+Nn[0]*l,C[1]+Sd[1]*u+U[1]*v+Nn[1]*l,C[2]+Sd[2]*u+U[2]*v+Nn[2]*l];
+    // rings: outer rim + raised inner contours (a little topographic hill)
+    const rings=[];
+    for(let k=0;k<4;k++){
+      const f=1-k*0.25,l=size*0.34*Math.pow(k/3,1.15),ring=[];
+      const cy=hh*0.12*(k/3);
+      ring.push(P(-hw*f,cy,l),P(0,hh*f+cy,l),P(hw*f,cy,l),P(0,-hh*f+cy,l));
+      rings.push(ring);
+    }
+    scales.push({n,rings,umbo:P(0,hh*0.12,size*0.4),C,Nn,
+      apex:[0,Math.max(-0.8,y-size*0.35),0],size});
+    t+=dy/2;n++;
+  }
+})();
+
+// ---- view -----------------------------------------------------------------
+let W=0,H=0,dpr=1,yaw=0.6,pitch=-0.06,vy=0,drag=null,userPitch=0;
+function resize(){dpr=Math.min(window.devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;
+  cv.width=W*dpr;cv.height=H*dpr;}
+addEventListener('resize',resize);resize();
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;
+  yaw+=dx*0.008;vy=dx*0.008;drag={x:e.clientX,y:e.clientY}});
+const end=()=>{drag=null};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+
+let cy_,sy_,cp_,sp_,F,CX,CY;const CAM=5.2;
+function rot(p){const x=p[0]*cy_+p[2]*sy_,z=-p[0]*sy_+p[2]*cy_;
+  return [x,p[1]*cp_-z*sp_,p[1]*sp_+z*cp_];}
+function proj(p){const r=rot(p),k=F/(CAM-r[2]);return [CX+r[0]*k,CY+r[1]*k,r[2]];}
+
+function roundPath(q,r){ // rounded quad through 4 projected corners
+  ctx.beginPath();
+  for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4],p=q[(i+3)%4];
+    const sx=a[0]+(p[0]-a[0])*r,sy=a[1]+(p[1]-a[1])*r,ex=a[0]+(b[0]-a[0])*r,ey=a[1]+(b[1]-a[1])*r;
+    if(i===0)ctx.moveTo(sx,sy);else ctx.lineTo(sx,sy);
+    ctx.quadraticCurveTo(a[0],a[1],ex,ey);}
+  ctx.closePath();
+}
+const sm=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
+const AMB=[255,176,58],BLU=[88,190,255];
+
+// spiral membership: every other arm of the 8-family / 13-family
+const lit8=n=>(n%8)%2===0;
+const lit13=n=>{const j=(5*(n%13))%13;return j<12&&j%2===0;};
+
+// one numbered badge per spiral, placed round the widest part and numbered in order round the cone
+let nMid=0,rBest=0;for(const s of scales){const r=Math.hypot(s.C[0],s.C[2]);if(r>rBest){rBest=r;nMid=s.n;}}
+const TAU=Math.PI*2,badge={};
+for(const step of [8,13]){
+  const pick=[];for(let k=0;k<step;k++)pick.push(scales[nMid-(step>>1)+k]);
+  pick.sort((a,b)=>((b.n*GA)%TAU)-((a.n*GA)%TAU));
+  badge[step]=pick;
+}
+function labels(step,w,c){
+  if(w<=0.01)return;
+  const r=Math.max(9*dpr,F/CAM/26);
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='600 '+(r*1.15).toFixed(1)+'px system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif';
+  badge[step].forEach((s,i)=>{
+    const a=w*sm(0.05,0.45,s.vis);if(a<=0.01)return;
+    const p=s.pu,rgb=c[0]+','+c[1]+','+c[2];
+    ctx.beginPath();ctx.arc(p[0],p[1],r,0,TAU);
+    ctx.fillStyle='rgba(0,0,0,'+(0.88*a).toFixed(3)+')';ctx.fill();
+    ctx.lineWidth=Math.max(1,r*0.11);ctx.strokeStyle='rgba('+rgb+','+a.toFixed(3)+')';ctx.stroke();
+    ctx.fillStyle='rgba('+rgb+','+a.toFixed(3)+')';ctx.fillText(String(i+1),p[0],p[1]+r*0.06);
+  });
+}
+let last=performance.now(),time=0;
+function frame(now){
+  const dt=Math.min(0.05,(now-last)/1000);last=now;time+=dt;
+  if(!drag){yaw+=vy;vy+=(SPIN-vy)*0.04;}
+  const pit=pitch;   // fixed tilt: the cone only spins about its own axis
+  cy_=Math.cos(yaw);sy_=Math.sin(yaw);cp_=Math.cos(pit);sp_=Math.sin(pit);
+  F=Math.min(W/1.55,H/2.55)*CAM*dpr;CX=W*dpr/2;CY=H*dpr/2;
+  ctx.fillStyle=BG;ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.lineJoin='round';ctx.lineCap='round';
+
+  // colour phases: 8 spirals (amber) then 13 spirals (blue)
+  const ph=time%16;
+  const w8=sm(1,2.2,ph)*(1-sm(6.3,7.5,ph)), w13=sm(9,10.2,ph)*(1-sm(14.3,15.5,ph));
+
+  LA.style.opacity=w8.toFixed(3);LB.style.opacity=w13.toFixed(3);   // photo lines flash in step with the 3D ones
+  for(const s of scales){s.z=rot(s.C)[2];}
+  const order=scales.slice().sort((a,b)=>a.z-b.z);
+  const lw=Math.max(1,F/CAM/420);
+
+  for(const s of order){
+    const rn=rot(s.Nn),face=rn[2];
+    const depth=sm(-0.75,0.75,s.z);               // 0 far … 1 near
+    const br=0.22+0.78*depth;
+    const A=proj(s.apex),rim=s.rings[0].map(proj);
+    // body of the scale running back to the core
+    ctx.lineWidth=lw*0.7;
+    for(let i=0;i<4;i++){const a=rim[i],b=rim[(i+1)%4];
+      ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.closePath();
+      ctx.fillStyle=BG;ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,'+(0.13*br).toFixed(3)+')';ctx.stroke();}
+    const glow=0,cr=255,cg=255,cb=255;
+    const dim=1-0.5*Math.max(w8,w13);               // scales recede while the lines flash
+    const facing=face>0?0.45+0.55*Math.min(1,face*1.6):0.25;
+    const al=br*facing*dim;
+    const col=a=>'rgba(255,255,255,'+Math.min(1,a).toFixed(3)+')';
+    s.pu=proj(s.umbo);s.vis=sm(0.02,0.4,face)*(0.35+0.65*depth);
+    // shield
+    roundPath(rim,0.3);
+    const g=glow*0.2*br;
+    ctx.fillStyle=g>0?'rgb('+(cr*g|0)+','+(cg*g|0)+','+(cb*g|0)+')':BG;ctx.fill();
+    ctx.lineWidth=lw*1.5;ctx.strokeStyle=col(al*(1+glow*0.5));ctx.stroke();
+    if(face>-0.05){
+      for(let k=1;k<4;k++){roundPath(s.rings[k].map(proj),0.36);
+        ctx.lineWidth=lw*(1.05-k*0.12);ctx.strokeStyle=col(al*(0.74-k*0.12)*(1+glow*0.6));ctx.stroke();}
+      const u=proj(s.umbo);ctx.beginPath();ctx.arc(u[0],u[1],lw*1.25,0,6.2832);ctx.fillStyle=col(al*0.95);ctx.fill();
+    }
+  }
+  // spiral lines through the scale centres: 8 one way, 13 the other
+  const N=scales.length;
+  function spirals(step,w,c){
+    if(w<=0.01)return;
+    for(let pass=0;pass<2;pass++){
+      ctx.lineWidth=pass?lw*2.2:lw*7;
+      for(const s of scales){
+        if(s.vis<=0.01)continue;
+        const a=scales[s.n-step],b=scales[s.n+step],p=s.pu;
+        if(!a&&!b)continue;
+        const pulse=0.7+0.3*Math.sin(s.n/step*1.2-time*5);
+        const A0=a?[(a.pu[0]+p[0])/2,(a.pu[1]+p[1])/2]:p, B0=b?[(b.pu[0]+p[0])/2,(b.pu[1]+p[1])/2]:p;
+        ctx.beginPath();ctx.moveTo(A0[0],A0[1]);ctx.quadraticCurveTo(p[0],p[1],B0[0],B0[1]);
+        ctx.strokeStyle='rgba('+c[0]+','+c[1]+','+c[2]+','+(w*s.vis*pulse*(pass?1:0.22)).toFixed(3)+')';
+        ctx.stroke();
+      }
+    }
+  }
+  spirals(8,w8,AMB);spirals(13,w13,BLU);
+  labels(8,w8,AMB);labels(13,w13,BLU);
+  if(seen)requestAnimationFrame(frame);else running=false;
+}
+// only animate while the drawing is on screen
+let seen=true,running=true;
+if('IntersectionObserver' in window)new IntersectionObserver(es=>{seen=es[0].isIntersecting;
+  if(seen&&!running){running=true;last=performance.now();requestAnimationFrame(frame);}}).observe(cv);
+requestAnimationFrame(frame);
+})();
+</script>
+<script>
+(function(){
+// Pinecone seen from the tip: scale k sits at angle angleOf(k), and older scales are pushed further out.
+const N=120,C=1.4,R0FF=7,CX=190,CY=190,GOLD=137.50776,BULGE=0.3,TILT=1.4,RAD=Math.PI/180,INK='#ededed',GOLDEN='#ffb03a',BLUE='#58beff';
+const $=id=>document.getElementById(id);
+const R0=age=>R0FF+C*(Math.max(age,0)+0.6);
+const SPC=age=>Math.sqrt(2*Math.PI*R0(age)*C);
+const RIM=t=>R0(t)+0.5*SPC(t);
+const RG=RIM(N-1);
+const turn=deg=>k=>k*deg*RAD;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function sites(angleOf,count,t,k2,ghosts){
+  const n=Math.min(count,Math.floor(t)+1),S=[];
+  for(let k=ghosts?-21:0;k<n;k++){const age=t-k,r0=R0(age),a=angleOf(k),r=k2*r0;
+    S.push({x:CX+r*Math.cos(a),y:CY+r*Math.sin(a),ux:Math.cos(a),uy:Math.sin(a),age,r,spc:k2*SPC(age),k,ghost:k<0});}
+  return S;
+}
+function cellPolys(S,o){
+  const B=o.B,T=o.t,RAYS=o.rays,full=[],sc=[],SM=o.smooth,SH=o.shrink;
+  const cs=[],sn=[];for(let r=0;r<RAYS;r++){cs.push(Math.cos(r/RAYS*2*Math.PI));sn.push(Math.sin(r/RAYS*2*Math.PI));}
+  for(let i=0;i<S.length;i++){
+    const si=S[i],nb=[];if(si.ghost)continue;
+    for(let j=0;j<S.length;j++){if(j===i)continue;const sj=S[j],dx=si.x-sj.x,dy=si.y-sj.y,dd=Math.hypot(dx,dy);
+      if(dd<2.6*Math.max(si.spc,sj.spc)){const da=Math.max(-1.7,Math.min(1.7,(sj.age-si.age)/8));nb.push([dx,dy,dd*dd,sj.spc*Math.exp(B*da)]);}}
+    const Wi2=si.spc*si.spc,outer=si.age>T-21,poly=[];
+    for(let r=0;r<RAYS;r++){
+      const ex=cs[r],ey=sn[r];
+      let lam=0.95*si.spc;
+      if(outer){const eu=ex*si.ux+ey*si.uy;lam=Math.min(lam,si.spc*(0.5+0.45*Math.min(1,Math.max(0,(-0.1-eu)/0.6))));}
+      for(const [Dx,Dy,D2,Wj] of nb){
+        const eD=ex*Dx+ey*Dy,A=Wj*Wj-Wi2,Bq=-2*Wi2*eD,Cq=-Wi2*D2;
+        let l=Infinity;
+        if(Math.abs(A)<1e-9*Wi2){if(eD<0)l=-Cq/Bq;}
+        else{const disc=Bq*Bq-4*A*Cq;if(disc>=0){const sq=Math.sqrt(disc),r1=(-Bq+sq)/(2*A),r2=(-Bq-sq)/(2*A);
+          if(r1>0)l=r1;if(r2>0&&r2<l)l=r2;}}
+        if(l<lam)lam=l;
+      }
+      const fx=si.x-o.cx,fy=si.y-o.cy,b=ex*fx+ey*fy,c=fx*fx+fy*fy-o.stem*o.stem,dsc=b*b-c;
+      if(dsc>0){const l=-b-Math.sqrt(dsc);if(l>0&&l<lam)lam=l;}
+      poly.push(lam);
+    }
+    const F=[],P=[];
+    for(let r=0;r<RAYS;r++){let a=0,w=0;for(let q=-SM;q<=SM;q++){const ww=1-Math.abs(q)/(SM+1);a+=ww*poly[(r+q+RAYS)%RAYS];w+=ww;}
+      const ls=Math.min(poly[r],a/w)*SH;F.push([si.x+cs[r]*poly[r],si.y+sn[r]*poly[r]]);P.push([si.x+cs[r]*ls,si.y+sn[r]*ls]);}
+    full.push(F);sc.push(P);
+  }
+  return {full,sc};
+}
+function project(P,cx,cy,Rown,tilt,D){const sT=Math.sin(tilt);
+  return P.map(p=>p.map(([x,y])=>{const dx=x-cx,dy=y-cy,r=Math.hypot(dx,dy)||1e-6,rp=Rown*Math.sin(Math.min(Math.PI/2,tilt*r/Rown))/sT*D;return[cx+dx*rp/r,cy+dy*rp/r];}));}
+// How tightly n scales sit: nearest-neighbour distance over ideal spacing, taken at the worst tenth.
+function tight(angleOf,n){
+  const T=n-1,pts=[],sp=[];
+  for(let k=0;k<n;k++){const age=T-k,r=R0(age),a=angleOf(k);pts.push([r*Math.cos(a),r*Math.sin(a)]);sp.push(SPC(age));}
+  const m=n-Math.min(20,n>>1),q=[];
+  for(let k=0;k<m;k++){let mn=1e9;for(let j=0;j<n;j++){if(j===k)continue;const dd=Math.hypot(pts[j][0]-pts[k][0],pts[j][1]-pts[k][1]);if(dd<mn)mn=dd;}q.push(mn/sp[k]);}
+  q.sort((a,b)=>a-b);return q[Math.floor(q.length*0.1)];
+}
+const QG=tight(turn(GOLD),N);
+function crowded(R){const c=new Uint8Array(R.length);let cnt=0;
+  for(let i=0;i<R.length-15;i++){let mn=1e9;for(let j=0;j<R.length;j++){if(j===i)continue;const d=Math.hypot(R[j].x-R[i].x,R[j].y-R[i].y);if(d<mn)mn=d;}
+    if(mn/R[i].spc<0.62){c[i]=1;cnt++;}}return [c,cnt];}
+function path(ctx,p){ctx.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)ctx.lineTo(p[i][0],p[i][1]);ctx.closePath();}
+function setup(c){const d=window.devicePixelRatio||1,w=Math.max(150,c.clientWidth||180);c.width=Math.round(w*d);c.height=Math.round(w*d);return c.getContext('2d');}
+// o: angleOf, count, t, SC (how much wider than golden), D (zoom), live, ghosts, newest, goldR, aim
+function draw(ctx,o){
+  const c=ctx.canvas,s=c.width/380,t=o.t,SC=o.SC,D=o.D;
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,c.width,c.height);ctx.setTransform(s,0,0,s,0,0);
+  const S=sites(o.angleOf,o.count,t,SC,o.ghosts),R=S.filter(x=>!x.ghost);
+  const res=cellPolys(S,{t,cx:CX,cy:CY,stem:(R0FF-1)*SC,B:BULGE,smooth:2,shrink:0.84,rays:o.live?72:120});
+  const Rown=SC*RIM(t);
+  const F=project(res.full,CX,CY,Rown,TILT,D),P=project(res.sc,CX,CY,Rown,TILT,D);
+  const [cr,cnt]=crowded(R);
+  ctx.fillStyle=INK;ctx.beginPath();F.forEach(p=>path(ctx,p));ctx.fill();
+  ctx.globalCompositeOperation='destination-out';ctx.beginPath();P.forEach(p=>path(ctx,p));ctx.fill();
+  ctx.globalCompositeOperation='source-over';
+  ctx.globalAlpha=0.55;
+  ctx.fillStyle='#D85A30';ctx.beginPath();R.forEach((x,i)=>{if(cr[i])path(ctx,P[i]);});ctx.fill();
+  if(o.newest){ctx.fillStyle=BLUE;ctx.beginPath();R.forEach((x,i)=>{if(x.age<1.5)path(ctx,P[i]);});ctx.fill();}
+  ctx.globalAlpha=1;ctx.fillStyle=INK;ctx.beginPath();ctx.arc(CX,CY,Math.max(2.5,(R0FF-1.5)*SC*D),0,2*Math.PI);ctx.fill();
+  if(o.goldR){ctx.setLineDash([9,6]);ctx.strokeStyle=GOLDEN;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(CX,CY,o.goldR,0,2*Math.PI);ctx.stroke();ctx.setLineDash([]);}
+  if(o.aim!=null){const ax=Math.cos(o.aim),ay=Math.sin(o.aim),r0=(R0FF+1)*SC*D;
+    ctx.strokeStyle='rgba(88,190,255,0.7)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(CX+ax*r0,CY+ay*r0);ctx.lineTo(CX+ax*186,CY+ay*186);ctx.stroke();}
+  return cnt;}
+// Run fn the first time el scrolls into view.
+function onSeen(el,fn){if(!('IntersectionObserver' in window)){fn();return;}
+  const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();fn();}},{threshold:0.4});io.observe(el);}
+const redraws=[];
+let lastW=innerWidth;
+window.addEventListener('resize',()=>{if(innerWidth===lastW)return;lastW=innerWidth;redraws.forEach(f=>f());});
+
+// ---- Be the pinecone: you choose where every scale goes ----
+(function(){
+  const c=$('cG'),out=$('grew'),sup=$('supposed');
+  let x=setup(c),ang=[],t=0,sc=1,scT=1,aim=null,raf=0,last=0;
+  const o={angleOf:k=>ang[k],live:true,ghosts:false,newest:true};
+  function render(){const n=ang.length,D=Math.min(2.4,172/(sc*RIM(t)));
+    o.count=n;o.t=t;o.SC=sc;o.D=D;o.aim=n<N?aim:null;draw(x,o);}
+  function loop(now){const dt=last?Math.min(60,now-last):16;last=now;const target=Math.max(0,ang.length-1);
+    t=Math.min(target,t+dt/170);sc+=(scT-sc)*Math.min(1,dt/120);if(Math.abs(scT-sc)<0.003)sc=scT;
+    render();raf=(t<target||sc!==scT)?requestAnimationFrame(loop):0;}
+  function kick(){if(!raf){last=0;raf=requestAnimationFrame(loop);}}
+  function report(){const n=ang.length;sup.className='';
+    if(n<12){out.textContent='You grew '+n+(n===1?' scale.':' scales.')+(n?' Keep going.':'');sup.textContent='were supposed to be';return;}
+    const a=scT*scT,bad=a>=6,r=a<3?'pretty good':bad?'really bad, you suck at being a pinecone':'decent';
+    out.textContent='You grew '+n+' scales in an area of '+a.toFixed(1)+'×, which is ';
+    const s=document.createElement('span');s.textContent=r;if(bad)s.className='bad';out.append(s,'.');
+    sup.textContent=bad?'were supposed to be':'were';if(bad)sup.className='bad';}
+  function angleAt(e){const r=c.getBoundingClientRect();return Math.atan2((e.clientY-r.top)/r.height-0.5,(e.clientX-r.left)/r.width-0.5);}
+  c.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;aim=angleAt(e);if(!raf)render();});
+  c.addEventListener('pointerleave',()=>{aim=null;if(!raf)render();});
+  c.addEventListener('click',e=>{if(ang.length>=N)return;ang.push(angleAt(e));
+    const n=ang.length;scT=n<12?1:Math.min(3,Math.max(1,tight(turn(GOLD),n)/tight(k=>ang[k],n)));report();kick();});
+  $('reG').onclick=()=>{ang=[];t=0;sc=scT=1;report();render();};
+  redraws.push(()=>{x=setup(c);render();});
+  report();render();
+})();
+
+// ---- The dumb routine at a simple fraction of a turn, picked fresh on every load ----
+(function(){
+  const F=[[120,'a third of a turn','third','three'],[90,'a quarter turn','fourth','four'],[72,'a fifth of a turn','fifth','five']][Math.floor(Math.random()*3)],A=F[0];
+  $('tryTurn').textContent=A+'° ('+F[1]+')';$('nth').textContent=F[2];$('lines').textContent=F[3];
+  const c=$('c90'),cap=$('cap90');let x=setup(c),t=N-1,raf=0,last=0;
+  c.setAttribute('aria-label','A pinecone growing with a '+A+' degree turn between scales. The scales pile up in '+F[3]+' straight lines.');
+  const o={angleOf:turn(A),count:N,SC:1,D:172/RG,live:true,ghosts:true};
+  function show(){o.t=t;o.newest=t<N-1;draw(x,o);cap.textContent=t<N-1?A+'°: scale '+(Math.floor(t)+1):A+'°: all '+N+' scales, in '+F[3]+' lines';}
+  function loop(now){const dt=last?Math.min(60,now-last):16;last=now;t=Math.min(N-1,t+0.04*dt/16.7);show();if(t<N-1)raf=requestAnimationFrame(loop);}
+  function play(){cancelAnimationFrame(raf);t=0;last=0;raf=requestAnimationFrame(loop);}
+  $('re90').onclick=play;
+  redraws.push(()=>{x=setup(c);show();});
+  show();if(!still)onSeen(c,play);
+})();
+
+// ---- Find the angle ----
+(function(){
+  const sl=$('sl'),cap=$('cap'),cA=$('cA'),cB=$('cB');
+  const speeds=[['medium',0.13],['fast',0.4],['slow',0.045]];
+  let xA=setup(cA),xB=setup(cB),deg=+sl.value,t=N-1,raf=0,paused=false,si=0,SC=1,D=1,last=0,started=false,fin=false;
+  const base=()=>({angleOf:turn(deg),count:N,SC,D,ghosts:true});
+  const isGold=()=>Math.abs(deg-GOLD)<0.05;
+  function drawA(){const o=base();o.t=t;o.live=true;o.newest=t<N-1;draw(xA,o);$('capA').textContent=t<N-1?'Growing: scale '+(Math.floor(t)+1):'Fully grown';}
+  function drawB(){const o=base();o.t=N-1;o.live=false;o.goldR=RG*D;const nb=draw(xB,o);
+    const g=isGold(),rd=Math.round(deg),wide=Math.round((SC-1)*100);
+    let fit=0;for(let k=0;k<N;k++)if(SC*R0(N-1-k)<=RG)fit++;
+    const msg={72:'5 spokes, scales pile up',90:'4 spokes, scales pile up',120:'3 spokes, crowding and gaps',135:'8 spokes form, uneven packing',140:'spokes appear'};
+    // only the golden angle gets a clean bill; every other angle is told what is off
+    cap.textContent=deg.toFixed(1)+'°: '+(g?'scales nest neatly. You found the golden angle.'
+      :msg[rd]&&Math.abs(deg-rd)<0.05?msg[rd]+' ('+nb+' crowded)'
+      :Math.abs(deg-GOLD)<0.25?'very close, but '+wide+'% too wide. Try the ±0.1° buttons.'
+      :nb?nb+(nb===1?' scale':' scales')+' crowded'+(fit<N?', only '+fit+' fit in the circle':'')
+      :fit<N?'uneven, only '+fit+' of '+N+' fit in the circle'
+      :wide>=1?'close, but '+wide+'% wider than golden'
+      :'fine for '+N+' scales, but spokes show if it keeps growing');
+    $('capB').textContent='Finished: '+(g?'all '+N+' fit':fit<N?fit+' of '+N+' fit':wide>=1?N+' fit, but spill over the circle':N+' fit, for now');
+    if(g&&fin)reveal();}
+  function loop(now){if(paused)return;const dt=last?Math.min(60,now-last):16;last=now;
+    t=Math.min(N-1,t+speeds[si][1]*dt/16.7);drawA();if(t<N-1)raf=requestAnimationFrame(loop);}
+  function go(){last=0;raf=requestAnimationFrame(loop);}
+  function setAngle(v,play){
+    deg=v;fin=play;SC=isGold()?1:Math.min(3,Math.max(1,QG/tight(turn(v),N)));D=Math.min(172/RG,180/(SC*RG));
+    drawB();cancelAnimationFrame(raf);
+    if(play){started=true;t=0;paused=false;$('pp').textContent='Pause';go();}else{t=N-1;drawA();}}
+  const snap=v=>Math.abs(v-137.5)<0.06?GOLD:v;
+  sl.onchange=()=>setAngle(snap(+sl.value),true);
+  sl.oninput=()=>{started=true;setAngle(snap(+sl.value),false);};
+  function nudge(d){const v=Math.min(+sl.max,Math.max(+sl.min,Math.round((+sl.value+d)*10)/10));sl.value=v;setAngle(snap(v),true);}
+  $('dn').onclick=()=>nudge(-0.1);$('up').onclick=()=>nudge(0.1);
+  document.querySelectorAll('#presets button').forEach(b=>b.onclick=()=>{sl.value=b.dataset.a;setAngle(snap(+b.dataset.a),true);});
+  $('rp').onclick=()=>setAngle(deg,true);
+  $('pp').onclick=function(){paused=!paused;this.textContent=paused?'Play':'Pause';if(!paused){cancelAnimationFrame(raf);go();}};
+  $('sp').onclick=function(){si=(si+1)%speeds.length;this.textContent='Speed: '+speeds[si][0];};
+  redraws.push(()=>{xA=setup(cA);xB=setup(cB);drawB();drawA();});
+  setAngle(deg,false);if(!still)onSeen(cA,()=>{if(!started)setAngle(deg,true);});
+})();
+
+function reveal(){$('answer').hidden=false;$('spoiler').hidden=true;$('presets').hidden=false;}
+$('show').onclick=reveal;
+})();
+</script>
 </body>
 </html>

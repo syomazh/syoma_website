@@ -58,9 +58,11 @@ window.addEventListener("mousemove", handleMouseOrTouchMove);
 window.addEventListener("touchmove", handleMouseOrTouchMove);
 
 // Draw the text once and sample it. The 150px-wide window fits "SYOMA" in Courier New
-// exactly; a wider fallback font would clip the "A".
+// exactly; a wider fallback font would clip the "A". Android has no Courier New: Chrome
+// there maps it to Cutive Mono on its own, but Firefox falls back to its sans-serif
+// (Roboto), which is too wide. So name Cutive Mono explicitly, then any monospace.
 ctx.fillStyle = 'white';
-ctx.font = `${45 * resolution}px Courier New`;
+ctx.font = `${45 * resolution}px "Courier New", "Cutive Mono", monospace`;
 ctx.fillText('SYOMA', textX, 30 * resolution + textY);
 
 const textCoords = ctx.getImageData(textX, textY - 15, 150 * resolution, 45 + 30);
