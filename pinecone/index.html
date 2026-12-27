@@ -22,6 +22,9 @@ ol{padding-left:2em}
 .byline{margin:4px 0 20px}
 [hidden]{display:none!important}
 .bad{color:var(--bad)}
+/* same colours as the crowded scales and the golden circle in the interactive */
+.frac{color:#e5703f}
+.gold{color:#ffb03a}
 hr{border:0;border-top:1px solid var(--rule);margin:36px 0 20px}
 figure{margin:28px 0}
 .gallery{display:flex;gap:8px;margin:24px 0}
@@ -135,15 +138,15 @@ input[type=range]{width:100%;accent-color:var(--link);margin:16px 0 0}
 <input id="sl" type="range" min="60" max="180" step="0.1" value="120" aria-label="Turning angle">
 <p class="note" id="cap" style="color:var(--text)"></p>
 <div class="row"><button id="dn" type="button">−0.1°</button><button id="up" type="button">+0.1°</button><button id="pp" type="button">Pause</button><button id="rp" type="button">Replay</button><button id="sp" type="button">Speed: medium</button></div>
-<div class="row" id="presets" hidden><button type="button" data-a="72">1/5 turn</button><button type="button" data-a="90">1/4 turn</button><button type="button" data-a="120">1/3 turn</button><button type="button" data-a="135">3/8 turn</button><button type="button" data-a="137.5">Golden angle</button></div>
+<div class="row" id="presets" hidden><button class="frac" type="button" data-a="72">1/5 turn</button><button class="frac" type="button" data-a="90">1/4 turn</button><button class="frac" type="button" data-a="120">1/3 turn</button><button class="frac" type="button" data-a="135">3/8 turn</button><button class="gold" type="button" data-a="137.5">Golden angle</button></div>
 <p class="note key"><span><i style="background:#58beff"></i>newest</span><span><i style="background:#D85A30"></i>crowded scale</span><span><i class="dash"></i> golden circle</span></p>
 </figure>
 
 <div id="spoiler"><button id="show" type="button">Spoilers below. Show the answer</button></div>
 
 <div id="answer" hidden>
-<p>Playing around, you'll notice that simple fractions of a turn, and the angles close to them, pack really badly: the scales keep landing on top of each other and line up in straight rows. So it stands to reason that we should stay as far from simple fractions as possible.</p>
-<p>That is exactly what the golden ratio is known for. It is the number that is hardest to approximate with a fraction. Divide a full turn by the golden ratio and you get about 222.5°, which is the same as turning 137.5° the other way. This is the golden angle, and it packs very efficiently: every new scale lands in a fresh gap.</p>
+<p>Playing around, you'll notice that <span class="frac">simple fractions of a turn</span>, and the angles close to them, pack really badly: the scales keep landing on top of each other and line up in straight rows. So it stands to reason that we should stay as far from simple fractions as possible.</p>
+<p>That is exactly what the golden ratio is known for. It is the number that is hardest to approximate with a fraction. Divide a full turn by the golden ratio and you get about 222.5°, which is the same as turning 137.5° the other way. This is the <span class="gold">golden angle</span>, and it packs very efficiently: every new scale lands in a fresh gap.</p>
 
 <h2>So... Why are the spirals Fibonacci?</h2>
 <p>The golden angle never lines up exactly, but it comes close at certain counts. After 8 scales you have turned almost exactly 3 full turns. After 13 scales, almost exactly 5. So scale number 8 lands right next to where you started, and so does scale number 13. Each scale's nearest neighbours end up being the ones 8 and 13 steps away, and your eye joins those neighbours into spirals: 8 one way, 13 the other.</p>
