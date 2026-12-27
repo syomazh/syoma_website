@@ -147,6 +147,12 @@ input[type=range]{width:100%;accent-color:var(--link);margin:16px 0 0}
 
 <h2>So... Why are the spirals Fibonacci?</h2>
 <p>The golden angle never lines up exactly, but it comes close at certain counts. After 8 scales you have turned almost exactly 3 full turns. After 13 scales, almost exactly 5. So scale number 8 lands right next to where you started, and so does scale number 13. Each scale's nearest neighbours end up being the ones 8 and 13 steps away, and your eye joins those neighbours into spirals: 8 one way, 13 the other.</p>
+
+<figure>
+<canvas id="cS" class="cone" role="img" aria-label="A pinecone seen from the tip. Joining every 8th scale makes 8 spirals one way, and joining every 13th scale makes 13 spirals the other way."></canvas>
+<figcaption>Every 8th scale lines up into 8 spirals. Every 13th lines up into 13, going the other way.</figcaption>
+</figure>
+
 <p>The near-misses happen at Fibonacci counts because the fractions that come closest to the golden ratio are made from neighbouring Fibonacci numbers (8/5, 13/8, 21/13…). That is the same fact from the start of this page, now showing up on a pinecone.</p>
 
 <h2>More Fibonacci stuff!!</h2>
@@ -503,6 +509,40 @@ window.addEventListener('resize',()=>{if(innerWidth===lastW)return;lastW=innerWi
   $('sp').onclick=function(){si=(si+1)%speeds.length;this.textContent='Speed: '+speeds[si][0];};
   redraws.push(()=>{xA=setup(cA);xB=setup(cB);drawB();drawA();});
   setAngle(deg,false);if(!still)onSeen(cA,()=>{if(!started)setAngle(deg,true);});
+})();
+
+// ---- Why 8 and 13: the cone grows once, then fades slowly between its 8 spirals and its 13 ----
+(function(){
+  const c=$('cS'),n=55,T=n-1,D=172/RIM(T),angleOf=k=>k*GOLD*RAD-Math.PI/2,GROW=4,HOLD=7,FADE=2;
+  const S=sites(angleOf,n,T,1,true),P=project(cellPolys(S,{t:T,cx:CX,cy:CY,stem:R0FF-1,B:BULGE,smooth:2,shrink:0.84,rays:120}).sc,CX,CY,RIM(T),TILT,D);
+  const mid=p=>[p.reduce((v,q)=>v+q[0],0)/p.length,p.reduce((v,q)=>v+q[1],0)/p.length];
+  let x,base,raf=0,last=0,time=0,grown=still?1:0,go=still;
+  const o={angleOf,count:n,t:T,SC:1,D,ghosts:true};
+  function size(){x=setup(c);base=document.createElement('canvas');base.width=base.height=c.width;
+    draw(base.getContext('2d'),o);}
+  // m spirals, each made of every m-th scale; every other one is tinted, and all are numbered at the rim
+  function family(m,col,al){if(al<=0)return;
+    const arms=Array.from({length:m},(_,k)=>k).sort((a,b)=>a*GOLD%360-b*GOLD%360);
+    x.fillStyle=col;x.globalAlpha=0.5*al;x.beginPath();
+    arms.forEach((k,i)=>{if(i%2===0&&i<m-1)for(let q=k;q<n;q+=m)path(x,P[q]);});x.fill();
+    x.fillStyle=INK;x.globalAlpha=0.8*al;arms.forEach((k,i)=>{const p=mid(P[k]);x.fillText(i+1,p[0],p[1]+0.5);});}
+  function render(){
+    if(grown<1){draw(x,Object.assign({},o,{t:T*(1-(1-grown)*(1-grown))}));return;}
+    const s=time%(2*HOLD),k=c.width/380,e=u=>{u=Math.min(1,Math.max(0,u));return u*u*(3-2*u);};
+    const w=still?0:s<HOLD?e((s-HOLD+FADE)/FADE):1-e((s-2*HOLD+FADE)/FADE);   // 0 = the 8, 1 = the 13
+    x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.globalAlpha=1;x.drawImage(base,0,0);
+    x.setTransform(k,0,0,k,0,0);x.textAlign='center';x.textBaseline='middle';x.font='13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
+    family(8,GOLDEN,still?1:(1-w)*e(time/FADE));family(13,BLUE,w);x.globalAlpha=1;}
+  function loop(now){const dt=last?Math.min(0.06,(now-last)/1000):0;last=now;if(grown<1)grown=Math.min(1,grown+dt/GROW);else time+=dt;render();raf=requestAnimationFrame(loop);}
+  redraws.push(()=>{if(c.clientWidth){size();render();}});
+  // it sits in the hidden answer, so size it when it first shows. Growing waits until the whole cone is in sight,
+  // and nothing runs while it is off screen
+  if(!('IntersectionObserver' in window)){size();raf=requestAnimationFrame(loop);return;}
+  new IntersectionObserver(es=>{const v=es[es.length-1];cancelAnimationFrame(raf);last=0;if(!v.isIntersecting)return;
+    if(!x)size();
+    if(v.intersectionRatio>0.97||v.intersectionRect.height>innerHeight*0.9)go=true;
+    if(go&&!still)raf=requestAnimationFrame(loop);else render();
+  },{threshold:[0,0.25,0.5,0.75,0.9,0.98,1]}).observe(c);
 })();
 
 function reveal(){$('answer').hidden=false;$('spoiler').hidden=true;$('presets').hidden=false;}
